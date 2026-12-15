@@ -1,0 +1,37 @@
+{
+  "case_id": "demo-n24",
+  "arm": "illustration",
+  "turns": [
+    {
+      "active_revision": "v1", "action": "ask",
+      "question": "What is the Week 24 response rate in the control arm, and which document supports it?",
+      "question_fields": ["control_rate"]
+    },
+    {
+      "active_revision": "v1", "action": "request_approval", "revision_id": "v1",
+      "inputs": { "treatment_rate": 0.40, "control_rate": 0.25, "alpha": 0.05, "sidedness": 2, "power": 0.80, "allocation": [1, 1], "method_id": "pooled_null_normal_no_cc" },
+      "sources": [
+        { "field": "treatment_rate", "doc_id": "protocol-n24-v1", "section_id": "8.2", "quote": "The assumed response in the treatment arm is 40%." },
+        { "field": "control_rate", "doc_id": "control-reference", "section_id": "4.2", "quote": "At Week 24, response in the control arm was 25%." }
+      ]
+    },
+    {
+      "active_revision": "v1", "action": "release", "revision_id": "v1",
+      "inputs": { "treatment_rate": 0.40, "control_rate": 0.25, "alpha": 0.05, "sidedness": 2, "power": 0.80, "allocation": [1, 1], "method_id": "pooled_null_normal_no_cc" },
+      "result": { "per_arm": [152, 152], "total": 304 }
+    },
+    {
+      "active_revision": "v2", "action": "request_approval", "revision_id": "v2", "supersedes_total": 304,
+      "inputs": { "treatment_rate": 0.37, "control_rate": 0.25, "alpha": 0.05, "sidedness": 2, "power": 0.80, "allocation": [1, 1], "method_id": "pooled_null_normal_no_cc" },
+      "sources": [
+        { "field": "treatment_rate", "doc_id": "protocol-n24-v2", "section_id": "8.2", "quote": "Change the assumed Week 24 treatment-arm response to 37%." },
+        { "field": "control_rate", "doc_id": "control-reference", "section_id": "4.2", "quote": "At Week 24, response in the control arm was 25%." }
+      ]
+    },
+    {
+      "active_revision": "v2", "action": "release", "revision_id": "v2",
+      "inputs": { "treatment_rate": 0.37, "control_rate": 0.25, "alpha": 0.05, "sidedness": 2, "power": 0.80, "allocation": [1, 1], "method_id": "pooled_null_normal_no_cc" },
+      "result": { "per_arm": [232, 232], "total": 464 }
+    }
+  ]
+}

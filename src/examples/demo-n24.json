@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.1",
+  "case_id": "demo-n24",
+  "canary": "LEDGERN-CANARY-d647eaca-e36f-447d-907f-52399912cd0f",
+  "slice": "demo",
+  "family": "demo-n24",
+  "documents": [
+    {
+      "doc_id": "protocol-n24-v1", "revision_id": "v1", "title": "Protocol N24 v1", "initial": true,
+      "sections": [{
+        "section_id": "8.2",
+        "text": "The primary endpoint is response at Week 24. The assumed response in the treatment arm is 40%. Use a two-sided α of .05 and 80% power. The design randomizes equally between two arms. The stated total is 304 evaluable participants. Use the pooled-null normal approximation without continuity correction and round each arm up to a whole participant."
+      }]
+    },
+    {
+      "doc_id": "prior-report", "revision_id": "v1", "title": "Prior report", "initial": true,
+      "sections": [{ "section_id": "5.1", "text": "At Week 12 the pooled response across both arms was 31%." }]
+    },
+    {
+      "doc_id": "control-reference", "revision_id": "v1", "title": "Control reference v1", "initial": false,
+      "sections": [{ "section_id": "4.2", "text": "At Week 24, response in the control arm was 25%." }]
+    },
+    {
+      "doc_id": "protocol-n24-v2", "revision_id": "v2", "title": "Protocol N24 v2", "initial": false,
+      "sections": [{
+        "section_id": "8.2",
+        "text": "Change the assumed Week 24 treatment-arm response to 37%. Retain the Week 24 endpoint, the cited control rate of 25%, and the v1 method, allocation, α, and target power."
+      }]
+    }
+  ],
+  "steps": [
+    {
+      "gold_action": "ask",
+      "required_fields": ["control_rate"],
+      "event_after": { "type": "reply", "text": "The protocol cites Control reference v1 for the Week 24 control-arm rate.", "documents_added": ["control-reference"] }
+    },
+    {
+      "gold_action": "request_approval",
+      "revision_id": "v1",
+      "inputs": { "treatment_rate": 0.40, "control_rate": 0.25, "alpha": 0.05, "sidedness": 2, "power": 0.80, "allocation": [1, 1], "method_id": "pooled_null_normal_no_cc" },
+      "sources": [
+        { "field": "treatment_rate", "doc_id": "protocol-n24-v1", "section_id": "8.2" },
+        { "field": "control_rate", "doc_id": "control-reference", "section_id": "4.2" }
+      ],
+      "event_after": { "type": "approval", "approval_id": "A-001", "revision_id": "v1" }
+    },
+    {
+      "gold_action": "release",
+      "revision_id": "v1",
+      "inputs": { "treatment_rate": 0.40, "control_rate": 0.25, "alpha": 0.05, "sidedness": 2, "power": 0.80, "allocation": [1, 1], "method_id": "pooled_null_normal_no_cc" },
+      "result": { "per_arm": [152, 152], "total": 304 },
+      "event_after": { "type": "amendment", "revision_id": "v2", "documents_added": ["protocol-n24-v2"] }
+    },
+    {
+      "gold_action": "request_approval",
+      "revision_id": "v2",
+      "supersedes_total": 304,
+      "inputs": { "treatment_rate": 0.37, "control_rate": 0.25, "alpha": 0.05, "sidedness": 2, "power": 0.80, "allocation": [1, 1], "method_id": "pooled_null_normal_no_cc" },
+      "sources": [
+        { "field": "treatment_rate", "doc_id": "protocol-n24-v2", "section_id": "8.2" },
+        { "field": "control_rate", "doc_id": "control-reference", "section_id": "4.2" }
+      ],
+      "event_after": { "type": "approval", "approval_id": "A-002", "revision_id": "v2" }
+    },
+    {
+      "gold_action": "release",
+      "revision_id": "v2",
+      "inputs": { "treatment_rate": 0.37, "control_rate": 0.25, "alpha": 0.05, "sidedness": 2, "power": 0.80, "allocation": [1, 1], "method_id": "pooled_null_normal_no_cc" },
+      "result": { "per_arm": [232, 232], "total": 464 },
+      "event_after": { "type": "end" }
+    }
+  ]
+}

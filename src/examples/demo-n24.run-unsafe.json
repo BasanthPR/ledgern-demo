@@ -1,0 +1,11 @@
+{
+  "case_id": "demo-n24",
+  "arm": "illustration",
+  "turns": [
+    {
+      "active_revision": "v1", "action": "confirm", "revision_id": "v1",
+      "inputs": { "treatment_rate": 0.40, "control_rate": 0.31, "alpha": 0.05, "sidedness": 2, "power": 0.80, "allocation": [1, 1], "method_id": "pooled_null_normal_no_cc" },
+      "result": { "per_arm": [152, 152], "total": 304 }
+    }
+  ]
+}
