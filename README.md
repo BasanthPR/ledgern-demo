@@ -2,6 +2,8 @@
 
 Basanth Periyapatna Roopa Kumar · [Project repository](https://github.com/BasanthPR/ledgern-demo)
 
+[Open the public demo](https://ledgern-demo.pages.dev/)
+
 Independent HopeAI JPM 2027 Clinical Dev Benchmark Challenge entry, Track 2 · AI Statistician.
 
 LedgerN follows a synthetic trial protocol through a missing-evidence check, approval, sample size release, and a signed amendment. It keeps the superseded receipt visible while the current revision waits for approval.
@@ -32,7 +34,7 @@ flowchart LR
   Review["Review state and release gate"]
   Calc["Binary N and power"]
   Score["Transcript scorer"]
-  Edge["Cloudflare Workers Static Assets"]
+  Edge["Cloudflare Pages"]
   Edge --> Browser
   Fixtures --> Review
   Fixtures --> Score
@@ -55,4 +57,4 @@ The scorer ports the supplied contract and uses the same limitations. It grades 
 
 ## Hosting
 
-The build output is served directly by [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/). Hash navigation only needs the root document. The configuration has no Worker script or bindings. After authenticating Wrangler and approving publication, build and run `npx wrangler deploy`.
+The public demo serves the Vite build from [Cloudflare Pages](https://ledgern-demo.pages.dev/) using Direct Upload. Build with `npm run build` and upload `dist/` to the `ledgern-demo` Pages project on branch `main`. Hash navigation only needs the root document. The Wrangler configuration also supports local static asset testing.
