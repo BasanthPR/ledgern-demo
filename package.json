@@ -1,7 +1,6 @@
 {
   "name": "ledgern-demo",
   "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
     "test": "vitest run src",
     "dev": "vite",
@@ -10,11 +9,19 @@
     "typecheck": "tsc -p tsconfig.json",
     "test:e2e": "playwright test"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "clinical-trials",
+    "sample-size",
+    "biostatistics",
+    "llm-evaluation"
+  ],
+  "author": "Basanth Periyapatna Roopa Kumar",
   "license": "MIT",
-  "description": "",
+  "description": "LedgerN Stage 1 prototype: revision-bound verification of clinical trial sample sizes",
   "dependencies": {
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -30,5 +37,10 @@
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
     "wrangler": "^4.173.1"
+  },
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BasanthPR/ledgern-demo"
   }
 }
