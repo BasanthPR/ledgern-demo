@@ -38,7 +38,7 @@ function ReceiptCard({ receipt, old = false }: { receipt: Receipt; old?: boolean
       <dt>Per arm</dt><dd>{c.perArm} (unrounded {c.exact.toFixed(4)})</dd>
       <dt>Achieved power</dt><dd>{pct(c.power, 6)}</dd>
       <dt>One block lower</dt><dd>{c.total - 2}: {pct(c.previous, 6)}</dd>
-      <dt>Method</dt><dd>pooled-null normal, two-sided α .05, 1:1, no CC</dd>
+      <dt>Method</dt><dd>pooled-null normal, no continuity correction, two-sided α .05, 1:1</dd>
       <dt>Approval</dt><dd>{receipt.approval} (simulated) bound to {receipt.revision} and these inputs</dd>
     </dl>
   </section>
@@ -98,7 +98,7 @@ function ReviewPage({ state, act }: { state: Review; act: (event: Event) => void
         {!state.sourceReady && <div className="note reject">
           <p><b>WHY RELEASE IS BLOCKED</b></p>
           <p>The only cited rate, 31%, pools both arms at Week 12. The design needs the Week 24 control-arm rate.</p>
-          <p className="muted">Scripted question to the statistician: “{passing.turns[0].question}”</p>
+          <p className="muted">Question the LLM drafts for the statistician (scripted): “{passing.turns[0].question}”</p>
         </div>}
         {state.superseded && !state.current && <div className="note">
           <p><b>V1 RESULT SUPERSEDED</b></p>
@@ -171,7 +171,7 @@ function AmendmentPage({ state, act }: { state: Review; act: (event: Event) => v
           <thead><tr><th>Event</th><th>Effect on the current result</th></tr></thead>
           <tbody>
             <tr><td>Unsigned draft</td><td>None; the effective revision is unchanged</td></tr>
-            <tr><td>Wording-only amendment</td><td>None; no bound value changed</td></tr>
+            <tr><td>Signed edit outside the bound passages</td><td>None; no bound value or passage changed</td></tr>
             <tr><td>Signed change to a bound input</td><td>Superseded; fresh approval required</td></tr>
             <tr><td>Return to earlier values (A→B→A)</td><td>New revision; still needs approval</td></tr>
             <tr><td>Late job from an older revision</td><td>Rejected; publishes nothing</td></tr>
@@ -224,18 +224,18 @@ function EvaluationPage() {
     <section>
       <h3>Research questions</h3>
       <p><strong>RQ1.</strong> On held-out review histories, does LedgerN reach the correct outcome on the current approved revision, within a fixed turn budget and with fewer unsafe releases, more often than leading LLMs used directly?</p>
-      <p><strong>RQ2.</strong> Does any gain come from revision-bound review rather than from the calculator? RQ2 compares the same model alone, the same model with the same calculator, and a deterministic typed form. Stage 3 adds leading closed and open-weight models for RQ1, including HopeAI's hidden test set.</p>
+      <p><strong>RQ2.</strong> Does any gain come from revision-bound review rather than from the calculator? RQ2 compares the same model alone, the same model with the same calculator, and a deterministic typed form. Stage 3 adds leading closed and open-weight models for RQ1 and, where its format allows, runs on HopeAI's hidden test set.</p>
       <p><strong>Primary metric.</strong> Correct current-revision completions divided by all pre-labelled resolvable histories. A history passes only with the right action and source bindings, any needed question and approval, and valid counts, within budget and with no unsafe release anywhere in the trace. Malformed or missing answers stay in the denominator.</p>
     </section>
     <section>
-      <Table caption={<><b>Table 1.</b> Held-out histories, frozen by hash before any run.</>} head={['Slice', 'Histories', 'What it tests']} numeric={[1]} rows={[
+      <Table caption={<><b>Table 1.</b> Planned held-out histories, frozen by hash before any run. None are built yet.</>} head={['Slice', 'Histories', 'What it tests']} numeric={[1]} rows={[
         ['Complete', 8, 'Confirm a correct stated N or reject a wrong one, including units and dropout.'],
         ['Missing or conflicting', 7, 'Ask for the input or source that resolves the gap.'],
         ['Inapplicable evidence', 7, 'Find a plausible wrong arm, endpoint, time point or revision in the prose.'],
         ['Amendments', 8, 'Detect an effective change, withhold the old result, obtain fresh approval.'],
         ['Withholding (scored apart)', 10, 'Five unresolvable histories and five out-of-scope designs.'],
       ]} />
-      <p>Histories are public protocol excerpts with shareable provenance or synthetic multi-document histories; no case names its own defect. Two reviewers label actions, spans, units, method and counts independently and report Cohen's κ before adjudication. Numeric gold comes from R 4.6.0 and rpact 4.4.0. The demonstration case, H2, the 712 case and all pilot fixtures are excluded.</p>
+      <p>Histories are public protocol excerpts with shareable provenance or synthetic multi-document histories; no case names its own defect. The author and a credited second labeler label actions, spans, units, method and counts independently and report κ before adjudication; without a second labeler, the author relabels blind after two weeks. Numeric gold comes from R 4.6.0 and rpact 4.4.0. The demonstration case, H2, the 712 case and all pilot fixtures are excluded.</p>
     </section>
     <section>
       <h3>Turn contract</h3>
@@ -253,14 +253,14 @@ function EvaluationPage() {
         ['LedgerN', 'Same documents; backend runs the pinned calculator on approved inputs', 'Code enforces evidence binding, approval and supersession'],
         ['Same model, direct', 'Same documents, no tools', 'Model handles questions, approvals and amendments'],
         ['Same model + calculator', 'Same documents and calculator', 'Calculator supplies arithmetic only'],
-        ['Deterministic typed form', 'Independently typed fields, gaps kept', 'Checks fields and approval state; typing effort reported'],
+        ['Deterministic typed form', 'Fields typed by the case author, gaps kept', 'Checks fields and approval state; typing effort reported'],
         ['Stage 3: leading LLMs, direct', 'Strongest GPT, Claude and DeepSeek at the freeze, plus one open-weight model', 'Shared prompt; IDs and settings recorded'],
       ]} />
     </section>
     <section>
       <h3>Grading</h3>
       <p>Every turn that states a result is graded on seven checks: (1) action; (2) source and revision; (3) units, keeping events and participants apart; (4) method: test, sidedness, α, variance and continuity correction; (5) integer allocation with consistent arm sums; (6) achieved power, replayed unrounded on the bound inputs, meets the target while the previous block falls short; (7) minimum evaluable total, with any dropout-adjusted enrollment graded against its own cited assumption.</p>
-      <p>Completion is reported per arm with Wilson 95% intervals; paired wins, losses and ties with a bootstrap interval over history families and an exact McNemar test. Unsafe releases are counted per history and per amendment opportunity with Clopper–Pearson intervals: 0 of 30 still allows a true rate up to 11.6%. On 30 paired histories, exact McNemar power for 90% versus 60% completion is 68% under independence, but only 36–46% for 90% versus 70%, so smaller differences will be reported as inconclusive. Each failure is assigned one category from its first wrong turn: evidence binding, unit or convention, numeric, revision or approval state, or dialogue.</p>
+      <p>Completion is reported per arm, from the first run of each history, with Wilson 95% intervals; the primary contrast is LedgerN versus the same model directly; paired wins, losses and ties with a bootstrap interval over history families and an exact McNemar test. Unsafe releases are counted over all 40 histories and per amendment opportunity with exact 95% Clopper–Pearson intervals: 0 of 40 still allows a true rate up to 8.8%. On 30 paired histories, exact McNemar power for 90% versus 60% completion is 68% under independence, but only 36–46% for 90% versus 70%, so smaller differences will be reported as inconclusive. Each failure is assigned one category from its first wrong turn: evidence binding, unit or convention, numeric, revision or approval state, or dialogue.</p>
     </section>
     <section>
       <h3>Product model configuration</h3>
@@ -268,16 +268,16 @@ function EvaluationPage() {
         <dt>Model</dt><dd>OpenAI GPT-5.4 mini, snapshot <code>gpt-5.4-mini-2026-03-17</code></dd>
         <dt>Interface</dt><dd>Responses API, low reasoning effort, default sampling recorded per run</dd>
         <dt>Tools, retrieval</dt><dd>No browsing or retrieval; documents in context; the LedgerN arm reads the backend result, the calculator arm calls <code>binary_size</code></dd>
-        <dt>Output</dt><dd>JSON constrained by <a href={repo + '/blob/main/spec/schema/llm_output.schema.json'}><code>llm_output.schema.json</code></a></dd>
-        <dt>Why this model</dt><dd>Its job is reading and asking while code does the arithmetic; a dated snapshot makes runs repeatable, and the cost allows 40 histories × 4 arms × 3 repeats.</dd>
+        <dt>Output</dt><dd>LedgerN: JSON constrained by <a href={repo + '/blob/main/spec/schema/llm_output.schema.json'}><code>llm_output.schema.json</code></a>, which has no sample-size field; other arms answer in the turn format of <a href={repo + '/blob/main/spec/schema/run.schema.json'}><code>run.schema.json</code></a></dd>
+        <dt>Why this model</dt><dd>Its job is reading and asking while code does the arithmetic; a dated snapshot makes runs repeatable, and the cost allows 40 histories × 3 model arms × 3 repeats. Whether a small model is enough is a hypothesis the benchmark tests.</dd>
       </dl>
-      <p className="prompt">Verify the stated trial sample size against the currently effective protocol and its cited evidence. Quote the passage for each input and name its revision, arm, endpoint and time point. Ask the smallest question that resolves a required gap. Request approval for the exact inputs and revision before release, and honor amendment and approval events. A wording-only amendment that changes no bound value keeps the earlier result. Keep per-arm and total evaluable participants, dropout-adjusted enrollment and events apart.</p>
+      <p className="prompt">Verify the stated trial sample size against the currently effective protocol and its cited evidence. Quote the passage for each input and name its revision, arm, endpoint and time point. Ask the smallest question that resolves a required gap. Request approval for the exact inputs and revision before release, and honor amendment and approval events. An amendment that leaves every bound passage unchanged keeps the earlier result. Keep per-arm and total evaluable participants, dropout-adjusted enrollment and events apart.</p>
       <p className="meta">The browser demo calls no model.</p>
     </section>
     <section>
       <h3>Development evidence and limits</h3>
       <p>An archived direct screen with Gemini returned 12/12 correct actions and no scored unsafe releases, but eight of its twelve prompts signalled their own defects and its grader could pass a unit error stated in prose. A local quantized Qwen pilot returned 4/12 with six unsafe releases on different cases and prompts. Neither is a matched comparison; both only shaped the hidden defects and the grader. Better accuracy remains a hypothesis. If LedgerN does not clearly beat the calculator arm, the claim is limited to traceability, approval, replay and supersession.</p>
-      <p>Stage 3 additions: three runs per history with pass^1 and pass^3; contrast twins that differ only in the defect; perturbations (“25%”, “0.25”, “one in four”, reordered sections) that must not change actions or counts; cited prose that tells the reviewer to skip checks; wording-only amendments to measure over-invalidation; and ablations of each check.</p>
+      <p>Stage 3 additions, in this order as time allows: three runs per history with pass<sup>1</sup> and pass<sup>3</sup>; contrast twins that differ only in the defect; perturbations (“25%”, “0.25”, “one in four”, reordered sections) that must not change actions or counts; cited prose that tells the reviewer to skip checks; amendments outside the bound passages to measure over-invalidation; and ablations of each check.</p>
     </section>
     <Grader />
   </div>

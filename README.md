@@ -47,14 +47,26 @@ The calculation itself is routine. The difficulty is in its inputs:
 | Event | Effect on the current result |
 | --- | --- |
 | Unsigned draft | None |
-| Wording-only amendment | None |
+| Signed edit outside the bound passages | None |
 | Signed change to a bound input | Superseded; fresh approval required |
 | Return to earlier values (A→B→A) | New revision; still needs approval |
 | Late job from an older revision | Rejected; publishes nothing |
 
-**Planned product model.** OpenAI GPT-5.4 mini, snapshot `gpt-5.4-mini-2026-03-17`, called through the Responses API with low reasoning effort. Documents go in context. There is no browsing or retrieval, and output is constrained by the [output schema](spec/schema/llm_output.schema.json).
+**LLM configuration (planned product model).**
 
-A small pinned model fits because its job is reading and asking while code does the arithmetic. It also keeps 40 histories × 4 arms × 3 repeats affordable. The full prompt is in [docs/research.md](docs/research.md#design-and-release-rule).
+| Field | Setting |
+| --- | --- |
+| Model and version | OpenAI GPT-5.4 mini, snapshot `gpt-5.4-mini-2026-03-17` |
+| Provider and interface | OpenAI Responses API, low reasoning effort, default sampling recorded per run |
+| Tools and retrieval | No browsing or retrieval; documents go in context. In LedgerN the model calls no tools and the backend runs the calculator on approved inputs. The calculator comparison arm calls `binary_size`. |
+| Output | LedgerN: JSON constrained by the [output schema](spec/schema/llm_output.schema.json), which has no sample-size field. Other arms answer in the turn format of [`run.schema.json`](spec/schema/run.schema.json). |
+| Prompt | The shared prompt below plus one arm suffix |
+
+Shared prompt: "Verify the stated trial sample size against the currently effective protocol and its cited evidence. Quote the passage for each input and name its revision, arm, endpoint and time point. Ask the smallest question that resolves a required gap. Request approval for the exact inputs and revision before release, and honor amendment and approval events. An amendment that leaves every bound passage unchanged keeps the earlier result. Keep per-arm and total evaluable participants, dropout-adjusted enrollment and events apart."
+
+Arm suffixes. LedgerN: "Propose source-linked fields and use the backend result for any count." Direct: "Perform all arithmetic yourself without tools." Calculator: "Call binary_size with explicit current inputs."
+
+A form cannot read prose or ask about a gap. A small pinned model should be enough for that because code does the arithmetic, and it keeps 40 histories × 3 model arms × 3 repeats affordable. This is a hypothesis the benchmark tests.
 
 ## 3. Demonstration (synthetic case N24)
 
@@ -76,9 +88,9 @@ A small pinned model fits because its job is reading and asking while code does 
 | H2, non-inferiority t-test | margin −12, difference 0, SD 14, one-sided .025 | 46 | 81.13% | 79.31% at 44 |
 | Time-to-event (future) | HR 0.72, two-sided .05, 85% | 333 events | – | no enrollment claim |
 
-The binary values are recomputed in the unit tests and in the [R 4.6.0 / rpact 4.4.0 reference job](.github/workflows/ci.yml).
+Binary totals and powers are recomputed in the unit tests; the [R 4.6.0 / rpact 4.4.0 reference job](.github/workflows/ci.yml) checks the totals, the 61.96% stale power and H2.
 
-At a fixed 333 events, a control hazard of 0.05 or 0.10 per month meant 844 or 536 participants (12 months of accrual, 6 of follow-up). An event count alone therefore does not fix enrollment.
+In an archived rpact run (not part of CI), at a fixed 333 events, a control hazard of 0.05 or 0.10 per month needed 844 or 536 participants (12 months of accrual, 6 months of minimum follow-up). An event count alone therefore does not fix enrollment.
 
 ## 4. Evaluation plan
 
@@ -92,23 +104,25 @@ The challenge asks whether a tool beats using a general-purpose LLM directly.
 **Data.** 30 resolvable histories (8 complete, 7 missing or conflicting, 7 inapplicable evidence, 8 amendments) and 10 withholding histories, scored separately. Histories are public protocol excerpts or synthetic, with no patient data.
 
 - No case names its own defect.
-- Two reviewers label each history independently, and Cohen's κ is reported before adjudication.
+- The author and a credited second labeler label each turn independently before any model output; without a second labeler, the author relabels blind after two weeks. Agreement (κ) is reported before adjudication.
 - Numeric gold comes from pinned R.
-- Cases, labels, prompts and the scorer are frozen by hash before any run.
+- Cases, labels, prompts and the scorer will be frozen by hash, with the hashes committed publicly, before any run.
+- The held-out histories are not built yet.
 
 **Arms.**
 
 - LedgerN
 - The same model used directly
 - The same model with the same calculator
-- A deterministic typed form
-- In Stage 3: the strongest GPT, Claude and DeepSeek models at the freeze, plus one open-weight model pinned by weight hash. Each model's configuration is documented, and the comparison also runs on HopeAI's hidden test set.
+- A deterministic typed form, filled in by the case author
+- In Stage 3: the strongest GPT, Claude and DeepSeek models at the freeze, plus one open-weight model pinned by weight hash. Each model's configuration is documented, and where its format allows, the comparison also runs on HopeAI's hidden test set through the [scenario adapter](spec/adapter/from_scenario.py).
 
 **Grading and uncertainty.** Each turn that states a result is graded on seven checks: action, source and revision, units, method, allocation, replayed power and evaluable total.
 
 - Completion: Wilson intervals.
 - Paired comparisons: wins, losses and ties with a bootstrap interval over history families, plus an exact McNemar test.
-- Unsafe releases: Clopper–Pearson intervals. Zero of 30 still allows a true rate of up to 11.6%.
+- Primary contrast: LedgerN versus the same model used directly, on the first run of each history; other contrasts are secondary.
+- Unsafe releases: counted over all 40 histories with exact 95% Clopper–Pearson intervals. Zero of 40 still allows a true rate of up to 8.8%.
 
 Details, the turn contract and the planned Stage 3 robustness checks are in [docs/research.md](docs/research.md#planned-benchmark).
 

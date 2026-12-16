@@ -10,7 +10,7 @@ Follows the headings of Gebru et al., *Datasheets for Datasets* (2021).
 
 **Collection.** Synthetic multi-document histories written for this purpose, and public protocol excerpts only where their provenance can be shared. No patient data and no confidential sponsor documents.
 
-**Labeling.** One reviewer writes per-turn labels, a second checks them before any model output is seen. Agreement (Cohen's κ) is reported before adjudication. Numeric gold comes from pinned R.
+**Labeling.** The author and a credited second labeler label each turn independently before any model output; without a second labeler, the author relabels blind after two weeks. Agreement (κ) is reported before adjudication. Numeric gold comes from pinned R.
 
 **Splits.** The demo, the worked examples and all development fixtures are excluded from the holdout. Related versions and twins stay in one family.
 
