@@ -4,9 +4,14 @@ Basanth Periyapatna Roopa Kumar · Stage 1 research companion
 
 [Live demo](https://ledgern-demo.pages.dev/) · [Repository overview](../README.md) · [Pinned evidence and reference code](https://github.com/BasanthPR/ledgern-spec/tree/753c66955c08eca762f3a044ab63f019ef47d61f)
 
-## Research question
+## Research questions
 
-On public or synthetic protocol histories, does a workflow that checks source applicability and binds authorization to the effective revision improve correct completion and reduce stale releases compared with the same model using the same evidence and calculator? A successful review should also preserve completion on clean and wording-only revision cases.
+The challenge asks whether a tool beats using a general-purpose LLM directly.
+
+- **RQ1.** On held-out public or synthetic protocol histories, does LedgerN complete more histories correctly on the current approved revision, with fewer unsafe releases, than leading LLMs used directly?
+- **RQ2.** Does any gain come from checking source applicability and binding approval to the effective revision, rather than from the calculator? RQ2 compares the same model directly, the same model with the same calculator, and a typed form. Stage 3 adds leading closed and open-weight models for RQ1, including HopeAI's hidden test set.
+
+A successful review should also preserve completion on clean and wording-only revision cases.
 
 The unit of work is one biostatistician’s sample-size review before protocol sign-off. The inputs are the effective protocol, the stated sample size, cited evidence, and any signed amendment. The output is either a review receipt for the current revision or a reason to withhold. The reviewer still decides whether a rate or effect is clinically plausible. A verbatim quote can help them find the evidence, but the correct arm, endpoint, visit, and version still need checking.
 
