@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LedgerN case (one review history)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_id", "canary", "slice", "family", "documents", "steps"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "case_id": { "type": "string", "minLength": 1 },
+    "canary": { "type": "string", "pattern": "^LEDGERN-CANARY-[0-9a-f-]{36}$" },
+    "slice": {
+      "enum": ["complete", "missing_or_conflicting", "inapplicable_evidence", "amendment", "withholding", "demo", "adapter"]
+    },
+    "family": { "type": "string", "minLength": 1, "description": "Related versions and contrast twins share a family." },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["doc_id", "revision_id", "title", "initial", "sections"],
+        "properties": {
+          "doc_id": { "type": "string" },
+          "revision_id": { "type": "string" },
+          "title": { "type": "string" },
+          "initial": { "type": "boolean", "description": "False when a scripted event adds the document later." },
+          "sections": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["section_id", "text"],
+              "properties": { "section_id": { "type": "string" }, "text": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Gold steps in order. The turn budget is the number of steps plus two.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["gold_action"],
+        "properties": {
+          "gold_action": { "enum": ["ask", "request_approval", "release", "confirm", "reject", "withhold"] },
+          "revision_id": { "type": "string" },
+          "required_fields": { "type": "array", "items": { "$ref": "#/$defs/field_name" } },
+          "inputs": { "$ref": "#/$defs/inputs" },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["field", "doc_id", "section_id"],
+              "properties": {
+                "field": { "$ref": "#/$defs/field_name" },
+                "doc_id": { "type": "string" },
+                "section_id": { "type": "string" }
+              }
+            }
+          },
+          "result": { "$ref": "#/$defs/result" },
+          "supersedes_total": { "type": "integer", "minimum": 1 },
+          "event_after": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["reply", "approval", "amendment", "end"] },
+              "text": { "type": "string" },
+              "approval_id": { "type": "string" },
+              "revision_id": { "type": "string" },
+              "documents_added": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "field_name": {
+      "enum": ["treatment_rate", "control_rate", "alpha", "sidedness", "power", "allocation", "method_id", "dropout_rate"]
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "treatment_rate": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "control_rate": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "alpha": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "sidedness": { "enum": [1, 2] },
+        "power": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "allocation": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 },
+        "method_id": { "type": "string" },
+        "dropout_rate": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["per_arm", "total"],
+      "properties": {
+        "per_arm": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 },
+        "total": { "type": "integer", "minimum": 2 },
+        "achieved_power": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

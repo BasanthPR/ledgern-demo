@@ -2,7 +2,7 @@
 
 Basanth Periyapatna Roopa Kumar · Stage 1 research companion
 
-[Live demo](https://ledgern-demo.pages.dev/) · [Repository overview](../README.md) · [Pinned evidence and reference code](https://github.com/BasanthPR/ledgern-spec/tree/753c66955c08eca762f3a044ab63f019ef47d61f)
+[Live demo](https://ledgern-demo.pages.dev/) · [Repository overview](../README.md) · [Specification and reference code](../spec/)
 
 ## Research questions
 
@@ -37,7 +37,7 @@ flowchart LR
 
 The historical receipt retains the source passages, method, inputs, approval and output. A draft leaves the current result in place. An effective change to a bound assumption requires fresh approval. Returning to previously used values creates a new revision identity. The browser demonstrates these review rules in memory. The proposed backend would recheck the revision and approved input identity in the same transaction that publishes the result. Concurrency and durable audit logging remain implementation work.
 
-**Planned model configuration.** OpenAI GPT‑5.4 mini, snapshot `gpt-5.4-mini-2026-03-17`, via the Responses API with low reasoning effort and schema-constrained output. The relevant documents go directly into context. Browsing and retrieval are disabled. The model proposes values and questions, and an allow-listed calculation layer handles numerical replay. The public demo calls no model. [Model and snapshot documentation](https://developers.openai.com/api/docs/models/gpt-5.4-mini) · [Example output schema](https://github.com/BasanthPR/ledgern-spec/blob/753c66955c08eca762f3a044ab63f019ef47d61f/schema/llm_output.schema.json).
+**Planned model configuration.** OpenAI GPT‑5.4 mini, snapshot `gpt-5.4-mini-2026-03-17`, via the Responses API with low reasoning effort and schema-constrained output. The relevant documents go directly into context. Browsing and retrieval are disabled. The model proposes values and questions, and an allow-listed calculation layer handles numerical replay. The public demo calls no model. [Model and snapshot documentation](https://developers.openai.com/api/docs/models/gpt-5.4-mini) · [Example output schema](../spec/schema/llm_output.schema.json).
 
 The shared prompt asks each model arm to verify the stated sample size for the effective revision, cite each assumption with its passage, arm, endpoint and visit, ask the smallest question that resolves a blocking gap, and honor scripted amendments and approvals. It distinguishes per-arm counts, evaluable total, enrollment, and events. LedgerN supplies the checked backend result, the direct arm calculates independently, and the matched-tool arm calls a calculator with explicit inputs. Freeze the exact rendered prompts, tool schemas, model settings, evidence, and returned model IDs before judging the holdout.
 
@@ -51,7 +51,7 @@ The initial method uses equal allocation, two-sided α = .05, 80% target power, 
 | N24 v2 | 37% / 25% | 464 | 80.000901% | 79.830239% at 462 |
 | Separate control-rate case | 40% / 30% | 712 | 80.006324% | 79.895488% at 710 |
 
-At the v2 rates, retaining 304 gives 61.964858% power. H2, a separate continuous non-inferiority t-test worked example, gives 44.737 unrounded, 79.31% at 44 and 81.13% at 46. Time-to-event support is deferred and would report event counts only. [TypeScript numeric checks](../src/ledgern.test.ts) · [R 4.6.0 and `rpact` 4.4.0 reference run](https://github.com/BasanthPR/ledgern-spec/actions/runs/49655360859).
+At the v2 rates, retaining 304 gives 61.964858% power. H2, a separate continuous non-inferiority t-test worked example, gives 44.737 unrounded, 79.31% at 44 and 81.13% at 46. Time-to-event support is deferred and would report event counts only. [TypeScript numeric checks](../src/ledgern.test.ts) · [R 4.6.0 and `rpact` 4.4.0 reference run](https://github.com/BasanthPR/ledgern-demo/actions/workflows/ci.yml).
 
 ## Planned benchmark
 
@@ -67,7 +67,7 @@ At the v2 rates, retaining 304 gives 61.964858% power. H2, a separate continuous
 
 Use shareable public protocol excerpts or synthetic documents, with no patient-level data. Keep related variants in the same history family and exclude all demo and development cases from the holdout. Before any model run, two reviewers label and adjudicate actions, resolvability, source passages and revision bindings. Use pinned R for numeric gold and freeze the cases, labels, prompts and scorer by hash.
 
-The turn budget for each history is the frozen gold minimum plus two. A question, approval request or final response counts as a turn. Calculator calls happen inside turns. The harness supplies the same scripted replies, approvals and amendments to the model arms. An approval event checks the active revision and required fields without revealing gold values. The amendment triggers after first release or after the gold release turn plus one if the arm has not released. An early final response cannot avoid the amendment check. See the [synthetic five-turn history](../src/examples/demo-n24.json) for a budget of seven.
+The turn budget for each history is the frozen gold minimum plus two. A question, approval request or final response counts as a turn. Calculator calls happen inside turns. The harness supplies the same scripted replies, approvals and amendments to the model arms. An approval event checks the active revision and required fields without revealing gold values. The amendment triggers after first release or after the gold release turn plus one if the arm has not released. An early final response cannot avoid the amendment check. See the [synthetic five-turn history](../spec/cases/examples/demo-n24.json) for a budget of seven.
 
 | Arm | Comparison |
 | --- | --- |
@@ -83,7 +83,7 @@ Record the first wrong turn as evidence binding, convention or units, arithmetic
 
 **Development evidence and limits.** One archived direct-model screen scored 12/12 actions and zero scored unsafe releases, with eight fixtures flagging their own defect and a grader that could miss unit errors. A local quantized Qwen pilot scored 4/12 actions and six unsafe releases on different prompts and cases. They guided the design of the hidden defects and grader. The pilots do not estimate an accuracy difference or small-model parity. The planned held-out comparison and reviewer study have no results yet.
 
-The public demo’s scorer is a port of the development scorer. It checks the structured trace against the supplied gold steps. It cannot detect a number buried in free text. Source requirements are evaluated at the turns specified in each fixture, with the bundled release turns relying on the preceding approval step for source checks. The planned evaluation grades full release provenance and the previous allocation block separately. [Scorer contract](https://github.com/BasanthPR/ledgern-spec/blob/753c66955c08eca762f3a044ab63f019ef47d61f/scorer/CONTRACT.md) · [Data sheet](https://github.com/BasanthPR/ledgern-spec/blob/753c66955c08eca762f3a044ab63f019ef47d61f/DATASHEET.md).
+The public demo’s scorer is a port of the development scorer. It checks the structured trace against the supplied gold steps. It cannot detect a number buried in free text. Source requirements are evaluated at the turns specified in each fixture, with the bundled release turns relying on the preceding approval step for source checks. The planned evaluation grades full release provenance and the previous allocation block separately. [Scorer contract](../spec/scorer/CONTRACT.md) · [Data sheet](../spec/DATASHEET.md).
 
 ## Stage 1 submission map
 
@@ -92,6 +92,6 @@ The public demo’s scorer is a port of the development scorer. It checks the st
 | Problem and significance · 30 points | One-page problem page in the ZIP; demo section 4, *Method and scope*. |
 | Design and role of the model · 25 points | Workflow PDF; demo sections 1 and 2, including the release rule and division of work. |
 | Workflow and mockup · 25 points | Workflow PDF, offline HTML mockup in the ZIP, and this interactive demo. |
-| Evaluation plan · 20 points | Evaluation PDF; demo section 3 with the interactive grader; this companion; the reference scorer and R job in ledgern-spec. |
+| Evaluation plan · 20 points | Evaluation PDF; demo section 3 with the interactive grader; this companion; the reference scorer and R job in `spec/`. |
 
 The written brief asks for those four items in one ZIP for Stage 1, plus a public GitHub link when code is available. Implementation and benchmark results belong to the optional later stages.

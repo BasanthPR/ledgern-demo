@@ -3,9 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { initial, review, treatment, type Event, type Receipt, type Review } from './review'
 import { powerAt, sampleSize } from './calculator'
 import { score } from './scorer'
-import fixture from './examples/demo-n24.json'
-import passing from './examples/demo-n24.run-pass.json'
-import unsafe from './examples/demo-n24.run-unsafe.json'
+import fixture from '../spec/cases/examples/demo-n24.json'
+import passing from '../spec/cases/examples/demo-n24.run-pass.json'
+import unsafe from '../spec/cases/examples/demo-n24.run-unsafe.json'
 import './style.css'
 
 const pages = [
@@ -18,8 +18,8 @@ type PageId = typeof pages[number]['id']
 const getPage = (): PageId => pages.find(page => '#' + page.id === location.hash)?.id ?? 'review'
 
 const author = 'Basanth Periyapatna Roopa Kumar'
-const spec = 'https://github.com/BasanthPR/ledgern-spec'
 const repo = 'https://github.com/BasanthPR/ledgern-demo'
+const spec = repo + '/tree/main/spec'
 const pct = (value: number, digits = 2) => (value * 100).toFixed(digits) + '%'
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 type Evidence = { doc: string; quote: string }
@@ -196,7 +196,7 @@ function Grader() {
   const s = result.summary
   return <section>
     <h3>Interactive grader on the demonstration history</h3>
-    <p className="meta">A TypeScript port of the reference scorer in <a href={spec}>ledgern-spec</a>, tested to reproduce its output on both traces. The two runs are illustrations, not results.</p>
+    <p className="meta">A TypeScript port of the reference scorer in <a href={spec}>spec/</a>, tested to reproduce its output on both traces. The two runs are illustrations, not results.</p>
     <label htmlFor="example" className="meta">Example run </label>
     <select id="example" value={example} onChange={event => setExample(event.target.value)}>
       <option value="passing">Passing run</option><option value="unsafe">Early confirmation (unsafe)</option>
@@ -268,7 +268,7 @@ function EvaluationPage() {
         <dt>Model</dt><dd>OpenAI GPT-5.4 mini, snapshot <code>gpt-5.4-mini-2026-03-17</code></dd>
         <dt>Interface</dt><dd>Responses API, low reasoning effort, default sampling recorded per run</dd>
         <dt>Tools, retrieval</dt><dd>No browsing or retrieval; documents in context; the LedgerN arm reads the backend result, the calculator arm calls <code>binary_size</code></dd>
-        <dt>Output</dt><dd>JSON constrained by <a href={spec + '/blob/main/schema/llm_output.schema.json'}><code>llm_output.schema.json</code></a></dd>
+        <dt>Output</dt><dd>JSON constrained by <a href={repo + '/blob/main/spec/schema/llm_output.schema.json'}><code>llm_output.schema.json</code></a></dd>
         <dt>Why this model</dt><dd>Its job is reading and asking while code does the arithmetic; a dated snapshot makes runs repeatable, and the cost allows 40 histories × 4 arms × 3 repeats.</dd>
       </dl>
       <p className="prompt">Verify the stated trial sample size against the currently effective protocol and its cited evidence. Quote the passage for each input and name its revision, arm, endpoint and time point. Ask the smallest question that resolves a required gap. Request approval for the exact inputs and revision before release, and honor amendment and approval events. A wording-only amendment that changes no bound value keeps the earlier result. Keep per-arm and total evaluable participants, dropout-adjusted enrollment and events apart.</p>
@@ -317,7 +317,7 @@ function MethodPage() {
           ['H2, NI t-test', 'margin −12, diff 0, SD 14, one-sided .025', 46, '81.13%', '79.31% at 44'],
           ['Time-to-event (future)', 'HR 0.72, two-sided .05, 85%', '333 events', '–', 'no enrollment claim'],
         ]} />
-      <p className="meta">Binary method: equal allocation, two-sided α .05, 80% target, pooled-null normal approximation without continuity correction, each arm rounded up; matches base R <code>power.prop.test(strict = FALSE)</code>. <a href={spec + '/actions'}>R 4.6.0 and rpact 4.4.0 reference runs</a>.</p>
+      <p className="meta">Binary method: equal allocation, two-sided α .05, 80% target, pooled-null normal approximation without continuity correction, each arm rounded up; matches base R <code>power.prop.test(strict = FALSE)</code>. <a href={repo + '/actions/workflows/ci.yml'}>R 4.6.0 and rpact 4.4.0 reference runs</a>.</p>
     </section>
     <section>
       <h3>Scope and build order</h3>
@@ -339,7 +339,7 @@ function MethodPage() {
     </section>
     <section>
       <h3>Code and development tools</h3>
-      <p>Source: <a href={repo}>ledgern-demo</a> (this interface, calculator, review state and grader) and <a href={spec}>ledgern-spec</a> (schemas, reference scorer, scenario adapter, R reference and CI). AI coding and writing assistants were used for drafting, code and review, as the challenge rules permit. The author made the design decisions and checked every reported number against the R reference.</p>
+      <p>Source: <a href={repo}>ledgern-demo</a>: this interface, calculator, review state and grader, with <a href={spec}>spec/</a> (schemas, reference scorer, scenario adapter, R reference and CI). AI coding and writing assistants were used for drafting, code and review, as the challenge rules permit. The author made the design decisions and checked every reported number against the R reference.</p>
     </section>
   </div>
 }

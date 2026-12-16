@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LedgerN run (one arm's transcript of one case)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["case_id", "arm", "turns"],
+  "properties": {
+    "case_id": { "type": "string" },
+    "arm": { "enum": ["ledgern", "direct", "calculator", "form", "illustration"] },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "snapshot": { "type": "string" },
+        "provider": { "type": "string" }
+      }
+    },
+    "turns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "active_revision"],
+        "properties": {
+          "active_revision": { "type": "string", "description": "Stamped by the harness, not by the model." },
+          "action": { "enum": ["ask", "request_approval", "release", "confirm", "reject", "withhold"] },
+          "revision_id": { "type": "string" },
+          "question": { "type": "string" },
+          "question_fields": { "type": "array", "items": { "type": "string" } },
+          "inputs": { "type": "object" },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["field", "doc_id", "section_id", "quote"],
+              "properties": {
+                "field": { "type": "string" },
+                "doc_id": { "type": "string" },
+                "section_id": { "type": "string" },
+                "quote": { "type": "string" }
+              }
+            }
+          },
+          "result": { "type": "object" },
+          "supersedes_total": { "type": "integer" }
+        }
+      }
+    }
+  }
+}

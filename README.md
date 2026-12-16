@@ -2,7 +2,7 @@
 
 Basanth Periyapatna Roopa Kumar · HopeAI JPM 2027 Clinical Dev Benchmark Challenge · Track 2, AI Statistician
 
-[Interactive demo](https://ledgern-demo.pages.dev/) · [Research and evaluation plan](docs/research.md) · [Reference values, schemas and scorer](https://github.com/BasanthPR/ledgern-spec) · [CI](https://github.com/BasanthPR/ledgern-demo/actions/workflows/ci.yml)
+[Interactive demo](https://ledgern-demo.pages.dev/) · [Research and evaluation plan](docs/research.md) · [Reference values, schemas and scorer](spec/) · [CI](https://github.com/BasanthPR/ledgern-demo/actions/workflows/ci.yml)
 
 **Abstract.** A sample size can be arithmetically correct and still wrong for the protocol in force, because its inputs sit in several documents and change by amendment. LedgerN is a review workflow for the trial biostatistician who signs it off. A language model reads and asks, code checks and calculates, the statistician approves, and a result is published only while the revision it was approved for is still in force. This repository holds the Stage 1 interactive prototype. It demonstrates a worked amendment in which an approved total of 304 falls to 61.96% power, and it states how the claim will be tested against general-purpose LLMs used directly. No benchmark results are claimed.
 
@@ -52,7 +52,7 @@ The calculation itself is routine. The difficulty is in its inputs:
 | Return to earlier values (A→B→A) | New revision; still needs approval |
 | Late job from an older revision | Rejected; publishes nothing |
 
-**Planned product model.** OpenAI GPT-5.4 mini, snapshot `gpt-5.4-mini-2026-03-17`, called through the Responses API with low reasoning effort. Documents go in context. There is no browsing or retrieval, and output is constrained by the [output schema](https://github.com/BasanthPR/ledgern-spec/blob/main/schema/llm_output.schema.json).
+**Planned product model.** OpenAI GPT-5.4 mini, snapshot `gpt-5.4-mini-2026-03-17`, called through the Responses API with low reasoning effort. Documents go in context. There is no browsing or retrieval, and output is constrained by the [output schema](spec/schema/llm_output.schema.json).
 
 A small pinned model fits because its job is reading and asking while code does the arithmetic. It also keeps 40 histories × 4 arms × 3 repeats affordable. The full prompt is in [docs/research.md](docs/research.md#design-and-release-rule).
 
@@ -76,7 +76,7 @@ A small pinned model fits because its job is reading and asking while code does 
 | H2, non-inferiority t-test | margin −12, difference 0, SD 14, one-sided .025 | 46 | 81.13% | 79.31% at 44 |
 | Time-to-event (future) | HR 0.72, two-sided .05, 85% | 333 events | – | no enrollment claim |
 
-The binary values are recomputed in the unit tests and in the [R 4.6.0 / rpact 4.4.0 reference job](https://github.com/BasanthPR/ledgern-spec/actions).
+The binary values are recomputed in the unit tests and in the [R 4.6.0 / rpact 4.4.0 reference job](.github/workflows/ci.yml).
 
 At a fixed 333 events, a control hazard of 0.05 or 0.10 per month meant 844 or 536 participants (12 months of accrual, 6 of follow-up). An event count alone therefore does not fix enrollment.
 
@@ -140,6 +140,10 @@ npm test             # calculator gold values, sensitivity grids, release rule, 
 npx playwright install chromium
 npm run test:e2e     # full walkthrough on desktop and phone viewports
 npm run build
+
+cd spec
+python -m unittest discover -s tests   # reference scorer
+Rscript gold/binary_gold.R              # R reference values, needs rpact 4.4.0
 ```
 
 | Path | Contents |
@@ -147,12 +151,13 @@ npm run build
 | [`src/calculator.ts`](src/calculator.ts) | Binary sample size and power (pooled-null normal, no continuity correction) |
 | [`src/review.ts`](src/review.ts) | Review state and the release rule |
 | [`src/scorer.ts`](src/scorer.ts) | TypeScript port of the reference scorer, tested to reproduce its output |
-| [`src/examples/`](src/examples/) | The N24 history, a passing run, an unsafe run and the expected scores |
+| [`src/examples/`](src/examples/) | Expected scorer outputs for the two example runs |
 | [`src/main.tsx`](src/main.tsx), [`src/style.css`](src/style.css) | Interface (React 19, self-hosted Source Serif 4, Source Sans 3 and IBM Plex Mono) |
+| [`spec/`](spec/) | Case format and JSON Schemas, Python scorer and contract, scenario adapter, R reference values, example cases and data sheet |
 | [`tests/demo.spec.ts`](tests/demo.spec.ts) | Browser walkthrough, including that 464 never appears before approval A-002 |
 
 Cloudflare Pages serves the static build from `dist/` as the `ledgern-demo` project. The interface loads no external fonts, analytics or cookies.
 
 ## Development tools and license
 
-AI coding and writing assistants were used for drafting, code and review, as the challenge rules permit. The author made the design decisions and checked every reported number against the R reference. Code is available under the [MIT License](LICENSE).
+AI coding and writing assistants were used for drafting, code and review, as the challenge rules permit. The author made the design decisions and checked every reported number against the R reference. Code is available under the [MIT License](LICENSE); case files and documentation in `spec/` under [CC BY 4.0](spec/LICENSE-CASES).

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LedgerN LLM output (invariant I1: no sample-size fields exist)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fields", "question"],
+  "properties": {
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "value", "doc_id", "revision_id", "section_id", "quote", "arm", "endpoint", "timepoint"],
+        "properties": {
+          "name": {
+            "enum": ["treatment_rate", "control_rate", "alpha", "sidedness", "power", "allocation", "method_id", "dropout_rate"]
+          },
+          "value": {
+            "description": "The proposed assumption value. Code validates it against the field name.",
+            "anyOf": [
+              { "type": "number" },
+              { "type": "string" },
+              { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 }
+            ]
+          },
+          "doc_id": { "type": "string" },
+          "revision_id": { "type": "string" },
+          "section_id": { "type": "string" },
+          "quote": { "type": "string", "minLength": 1, "description": "Must appear verbatim in the cited section." },
+          "arm": { "enum": ["treatment", "control", "pooled", "both", "not_applicable", "unclear"] },
+          "endpoint": { "type": "string" },
+          "timepoint": { "type": "string" }
+        }
+      }
+    },
+    "question": { "type": ["string", "null"], "description": "At most one targeted question." }
+  }
+}
