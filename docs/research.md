@@ -75,6 +75,7 @@ The turn budget for each history is the frozen gold minimum plus two. A question
 | Same model directly | Same evidence, events and budget. No calculator tool. |
 | Same model with calculator | Same evidence, events and budget. The calculator supplies arithmetic. |
 | Deterministic typed form | Independently typed equivalents, including gaps, with the same calculator. Report input conditions and typing effort separately. |
+| Stage 3: leading LLMs used directly | The strongest GPT, Claude and DeepSeek models at the freeze, plus one open-weight model pinned by weight hash and also run inside LedgerN. Configurations are documented the same way, and the comparison also runs on HopeAI's hidden test set. |
 
 Grade action, evidence and effective revision, units, method, integer allocation, achieved power and minimum evaluable total separately. Check any dropout-adjusted enrollment against its own cited assumption. Report exact numeric agreement with missed releases in the denominator, needed and unnecessary questions, false holds, and unsafe releases per history and amendment opportunity. Report Wilson intervals for completion, paired differences with a bootstrap interval over history families, exact McNemar comparisons, and exact binomial intervals for unsafe releases. With 30 histories, even zero observed unsafe releases leaves a two-sided exact 95% upper bound of about 11.6%. Avoid treating this feasibility scale as evidence of population safety.
 
@@ -88,9 +89,9 @@ The public demo’s scorer is a port of the development scorer. It checks the st
 
 | HopeAI criterion | Where to look |
 | --- | --- |
-| Problem and significance · 30 points | One-page problem rationale in the ZIP and the evidence summary above. |
-| Design and role of the model · 25 points | Design rationale and workflow PDF, including where code and the reviewer take over. |
-| Workflow and mockup · 25 points | Workflow PDF, offline HTML in the ZIP, and the public demo. |
-| Evaluation plan · 20 points | Evaluation PDF, this research companion, and the reproducible reference in the specification repository. |
+| Problem and significance · 30 points | One-page problem page in the ZIP; demo section 4, *Method and scope*. |
+| Design and role of the model · 25 points | Workflow PDF; demo sections 1 and 2, including the release rule and division of work. |
+| Workflow and mockup · 25 points | Workflow PDF, offline HTML mockup in the ZIP, and this interactive demo. |
+| Evaluation plan · 20 points | Evaluation PDF; demo section 3 with the interactive grader; this companion; the reference scorer and R job in ledgern-spec. |
 
 The written brief asks for those four items in one ZIP for Stage 1, plus a public GitHub link when code is available. Implementation and benchmark results belong to the optional later stages.
