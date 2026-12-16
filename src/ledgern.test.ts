@@ -36,3 +36,12 @@ test('only matching approval, revision and inputs release a receipt', () => {
 test.each([[passRun,passGold],[unsafeRun,unsafeGold]])('matches supplied Python scorer output', (run,gold) => {
   expect(score(fixture,run).summary).toEqual(gold)
 })
+test('sensitivity grids match the archived recomputation', () => {
+  const grid = (treats: number[]) => [23, 25, 27].map(c => treats.map(t => sampleSize({treatment:t/100,control:c/100}).total))
+  expect(grid([38,40,42])).toEqual([[294,234,190],[400,304,240],[568,412,314]])
+  expect(grid([35,37,39])).toEqual([[448,336,260],[658,464,348],[1048,682,480]])
+})
+test('unrounded per-arm values', () => {
+  expect(sampleSize({treatment:.4,control:.25}).exact.toFixed(4)).toBe('151.8689')
+  expect(sampleSize({treatment:.37,control:.25}).exact.toFixed(4)).toBe('231.9947')
+})

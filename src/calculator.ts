@@ -36,6 +36,11 @@ export function sampleSize({ treatment, control, alpha = .05, target = .8 }: Bin
   const pooled = (treatment + control) / 2
   const numerator = quantile(1 - alpha / 2) * Math.sqrt(2 * pooled * (1 - pooled))
     + quantile(target) * Math.sqrt(treatment * (1 - treatment) + control * (1 - control))
-  const perArm = Math.ceil((numerator / Math.abs(treatment - control)) ** 2)
-  return { perArm, total: 2 * perArm, power: powerAt(treatment, control, perArm, perArm, alpha) }
+  const exact = (numerator / Math.abs(treatment - control)) ** 2
+  const perArm = Math.ceil(exact)
+  return {
+    exact, perArm, total: 2 * perArm,
+    power: powerAt(treatment, control, perArm, perArm, alpha),
+    previous: powerAt(treatment, control, perArm - 1, perArm - 1, alpha),
+  }
 }
